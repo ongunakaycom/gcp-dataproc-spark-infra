@@ -1,30 +1,12 @@
 ###############################################################################
-# Terraform configuration
+# Dataproc cluster infrastructure
 #
 # Provisions a Managed Service for Apache Spark (Dataproc) cluster on Google
 # Cloud, together with the APIs and IAM bindings required to run Spark jobs.
+#
+# Terraform/provider requirements live in versions.tf and the provider
+# configuration lives in providers.tf.
 ###############################################################################
-
-terraform {
-  required_version = ">= 1.5.0"
-
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 6.0"
-    }
-    time = {
-      source  = "hashicorp/time"
-      version = "~> 0.11"
-    }
-  }
-}
-
-provider "google" {
-  project = var.project_id
-  region  = var.region
-  zone    = var.zone
-}
 
 ###############################################################################
 # Project metadata
