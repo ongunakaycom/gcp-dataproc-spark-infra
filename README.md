@@ -103,7 +103,7 @@ pipeline into Google Cloud, and how the Spark job reaches the Dataproc cluster.
 flowchart LR
     dev["Engineer / Reviewer"]
     gh["GitHub Repository<br/>main branch"]
-    ci["GitHub Actions CI<br/>fmt · validate · tflint<br/>checkov · tfsec · gitleaks"]
+    ci["GitHub Actions CI<br/>fmt · validate · pytest · tflint<br/>checkov · tfsec · gitleaks"]
     tf["Terraform<br/>plan · apply"]
     job["scripts/submit_spark_pi.sh<br/>gcloud dataproc jobs submit spark"]
 
@@ -158,9 +158,10 @@ The service account binding is created by the `google_project_iam_member.datapro
 ```
 .
 ├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md  # IaC review checklist
 │   ├── dependabot.yml            # Weekly Terraform + Actions updates
 │   └── workflows/
-│       ├── terraform-ci.yml      # fmt, validate, tflint, security, guard, plan
+│       ├── terraform-ci.yml      # fmt, validate, pytest, tflint, security, guard, plan
 │       └── pages.yml             # Deploys docs/ to GitHub Pages
 ├── docs/                         # Static interactive case study (Pages)
 │   ├── index.html
@@ -175,13 +176,18 @@ The service account binding is created by the `google_project_iam_member.datapro
 │   ├── submit_spark_pi.sh        # Submits the SparkPi job via gcloud
 │   └── check_plan_destroys.py    # Summarises destructive plan changes
 ├── terraform/
-│   ├── main.tf                   # Provider, APIs, IAM, bucket, cluster
+│   ├── main.tf                   # APIs, IAM, bucket, cluster
+│   ├── providers.tf              # Google provider configuration
+│   ├── versions.tf               # Terraform and provider requirements
 │   ├── variables.tf              # Input variables and validation
 │   ├── outputs.tf                # Cluster ID, bucket, submit command
 │   └── terraform.tfvars.example  # Example variable values
+├── tests/
+│   └── test_check_plan_destroys.py # pytest coverage for the plan guard
 ├── .pre-commit-config.yaml       # Terraform, linting, and secret hooks
 ├── .tflint.hcl                   # Shared TFLint configuration
 ├── .gitignore
+├── SECURITY.md                   # Vulnerability reporting and secret policy
 ├── LICENSE                       # MIT License
 └── README.md
 ```
@@ -192,7 +198,7 @@ The service account binding is created by the `google_project_iam_member.datapro
 - [Terraform](https://developer.hashicorp.com/terraform/install) **1.5+**.
 - [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) (`gcloud`) installed and authenticated.
 - Permissions to create the resources listed above (see [IAM roles](#iam-roles)).
-- Optional for local quality gates: [pre-commit](https://pre-commit.com/), [TFLint](https://github.com/terraform-linters/tflint), and Python 3.9+.
+- Optional for local quality gates: [pre-commit](https://pre-commit.com/), [TFLint](https://github.com/terraform-linters/tflint), and Python 3.9+ with `pytest`.
 - On Windows, run the shell script from **Git Bash** or **WSL**.
 
 Authenticate and select your project:
@@ -269,6 +275,7 @@ gcloud config set project YOUR_PROJECT_ID
 | --- | --- | --- |
 | **Terraform Format** | `terraform fmt -check -recursive` | HCL files are canonically formatted. |
 | **Terraform Validate** | `terraform init -backend=false` + `terraform validate` | Provider schema and configuration graph are valid. |
+| **Helper Script Tests** | `pytest` | `scripts/check_plan_destroys.py` handles safe, destructive, and malformed plan JSON correctly. |
 | **TFLint** | TFLint + Terraform & Google rulesets | Deprecated syntax, invalid machine types, provider-specific best practices. |
 | **Security Scan** | Checkov + tfsec | Misconfigurations such as public buckets, missing encryption, overly broad IAM. |
 | **Secret Scan** | Gitleaks | Credentials, keys, and tokens accidentally committed to the repository. |
@@ -384,6 +391,7 @@ out of automatic deployment paths.
 | Linting | TFLint (Terraform + Google rulesets) | CI + pre-commit |
 | IaC security | Checkov + tfsec | CI |
 | Secret detection | Gitleaks | CI + pre-commit |
+| Helper script tests | `pytest` | CI (`tests/`) |
 
 Checkov and tfsec run with `soft_fail: true` so findings are reported without
 blocking contributors; remove that flag to enforce a zero-findings policy. The
@@ -400,7 +408,16 @@ checkov -d terraform --framework terraform
 
 # tfsec
 docker run --rm -v "$PWD:/src" aquasec/tfsec /src/terraform
+
+# Helper script unit tests
+python -m pytest tests -v
 ```
+
+Security issues should be reported privately as described in
+[`SECURITY.md`](SECURITY.md). Pull requests use
+[`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md), which
+includes the IaC review checklist for formatting, validation, linting, plan
+review, and documentation updates.
 
 ## Pre-commit hooks
 
