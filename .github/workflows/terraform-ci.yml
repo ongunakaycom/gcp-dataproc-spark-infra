@@ -141,6 +141,9 @@ jobs:
         with:
           working_directory: terraform
           soft_fail: true
+          # Authenticated API calls avoid the unauthenticated GitHub rate limit
+          # hit while the action resolves the requested tfsec release.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
   secret-scan:
     name: Secret Scan (Gitleaks)
