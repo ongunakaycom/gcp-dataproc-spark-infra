@@ -3,8 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dataproc Spark Infrastructure — Interactive Case Study</title>
-  <meta name="description" content="A Terraform-provisioned Dataproc cluster, secured with least-privilege IAM and validated by CI. Replayed as an interactive browser simulation with zero cloud spend.">
+  <title>Terraform GCP Dataproc & Apache Spark Reference Architecture | Ongun Akay</title>
+  <meta name="description" content="Production-minded Terraform reference architecture for Google Cloud Dataproc (Apache Spark): least-privilege IAM, 2-hour idle TTL cost guardrails, Checkov/tfsec CI pipeline, and interactive browser simulation." />
+  <meta name="keywords" content="Terraform GCP Dataproc, Google Cloud Managed Service for Apache Spark, Dataproc Terraform example, roles/dataproc.worker Terraform, SparkPi gcloud, Terraform DevSecOps GitHub Actions, Ongun Akay" />
+  <meta name="author" content="Ongun Akay" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <link rel="canonical" href="https://ongunakaycom.github.io/gcp-dataproc-spark-infra/" />
+
+  <!-- AI / LLM discovery (GEO) -->
+  <link rel="alternate" type="text/plain" title="LLM Context Summary" href="https://ongunakaycom.github.io/gcp-dataproc-spark-infra/llms.txt" />
+
   <meta name="theme-color" content="#070b12">
   <meta name="color-scheme" content="dark">
 
@@ -30,6 +38,58 @@
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="script.js" defer></script>
+
+  <!-- Structured Data (JSON-LD) for Google Rich Results & Generative AI Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://github.com/ongunakaycom/gcp-dataproc-spark-infra",
+        "name": "gcp-dataproc-spark-infra",
+        "description": "Production-minded Terraform infrastructure provisioning Google Cloud Managed Service for Apache Spark (Dataproc) with least-privilege IAM, staging bucket lifecycle rules, destructive plan guards, and an interactive static case study.",
+        "codeRepository": "https://github.com/ongunakaycom/gcp-dataproc-spark-infra",
+        "url": "https://ongunakaycom.github.io/gcp-dataproc-spark-infra/",
+        "programmingLanguage": ["HCL", "Terraform", "Python", "Shell", "JavaScript"],
+        "runtimePlatform": "Google Cloud Platform",
+        "license": "https://opensource.org/licenses/MIT",
+        "version": "1.1.0",
+        "author": {
+          "@type": "Person",
+          "name": "Ongun Akay",
+          "url": "https://ongunakay.com",
+          "jobTitle": "Cloud Engineer",
+          "sameAs": [
+            "https://github.com/ongunakaycom",
+            "https://www.linkedin.com/in/ongunakay"
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Terraform Google Cloud Dataproc cluster creation fail on a fresh GCP project?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Fresh Google Cloud projects often fail during Dataproc cluster creation if the Compute Engine default service account lacks the roles/dataproc.worker IAM binding. Granting google_project_iam_member with roles/dataproc.worker before provisioning google_dataproc_cluster resolves node registration failures."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you prevent orphaned Cloud Storage costs when destroying a Dataproc cluster in Terraform?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Declare an explicit google_storage_bucket for Dataproc staging with a 7-day object lifecycle rule and force_destroy = true, pass it to staging_bucket in cluster_config, and set idle_delete_ttl = 7200s so both idle compute nodes and staging artifacts are automatically cleaned up."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
