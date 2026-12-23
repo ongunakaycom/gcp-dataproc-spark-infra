@@ -44,6 +44,7 @@ The project follows the official Google Cloud quickstart: create a Dataproc clus
 - [Cost considerations](#cost-considerations)
 - [Cleanup](#cleanup)
 - [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
 - [Author](#author)
 - [License](#license)
 
@@ -589,6 +590,10 @@ Three automated guardrails cap spend:
 1. **Idle cluster deletion:** `idle_delete_ttl = "7200s"` automatically deletes the Dataproc cluster after 2 hours of inactivity.
 2. **Managed staging bucket lifecycle:** Objects expire after 7 days, and `force_destroy = true` ensures `terraform destroy` leaves zero orphaned buckets.
 3. **Destructive and syntax-gated CI:** GitHub Actions validates HCL without holding live cloud billing credentials unless explicitly opted in via Workload Identity Federation (WIF).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute, the coding standards, verification commands, and the zero-billing invariant. All pull requests must target `main` and pass the `Terraform CI` check before merge.
 
 ## Author
 
