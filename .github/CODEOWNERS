@@ -1,0 +1,27 @@
+# CODEOWNERS — gcp-dataproc-spark-infra
+# Designates individuals or teams responsible for code in this repository.
+# Pattern syntax follows gitignore-style globbing. The last matching pattern wins.
+
+# Default owner for everything
+*       @ongunakaycom
+
+# Terraform infra
+terraform/   @ongunakaycom
+
+# Scripts
+scripts/     @ongunakaycom
+
+# Tests
+tests/       @ongunakaycom
+
+# Frontend / GitHub Pages case study
+docs/        @ongunakaycom
+
+# CI / workflows
+.github/     @ongunakaycom
+
+# Repo-level AI agent & SEO/GEO guidance
+AGENTS.md            @ongunakaycom
+CLAUDE.md            @ongunakaycom
+SEO_GEO_AGENT_UPGRADE.md   @ongunakaycom
+COMMIT_AND_PUSH.md   @ongunakaycom
