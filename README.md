@@ -1,6 +1,6 @@
 # GCP Dataproc Spark Infrastructure
 
-**Terraform-provisioned Dataproc on Google Cloud — least-privilege IAM, a security-gated CI pipeline, and a zero-cost interactive case study.**
+**Terraform IaC for Apache Spark on GCP Dataproc — least-privilege IAM, cost guardrails, DevSecOps CI, zero-cost case study.**
 
 [![Interactive case study](docs/assets/preview.gif)](https://ongunakaycom.github.io/gcp-dataproc-spark-infra/)
 
@@ -160,6 +160,7 @@ The service account binding is created by the `google_project_iam_member.datapro
 ├── .github/
 │   ├── PULL_REQUEST_TEMPLATE.md  # IaC review checklist
 │   ├── dependabot.yml            # Weekly Terraform + Actions updates
+│   ├── copilot-instructions.md   # GitHub Copilot instructions (mirror of AGENTS.md)
 │   └── workflows/
 │       ├── terraform-ci.yml      # fmt, validate, pytest, tflint, security, guard, plan
 │       └── pages.yml             # Deploys docs/ to GitHub Pages
@@ -168,6 +169,9 @@ The service account binding is created by the `google_project_iam_member.datapro
 │   ├── styles.css
 │   ├── script.js
 │   ├── favicon.svg
+│   ├── llms.txt                  # LLM context summary for AI answer engines
+│   ├── robots.txt                # Crawler & AI answer engine rules
+│   ├── sitemap.xml               # Sitemap for SEO & GEO discovery
 │   └── assets/
 │       ├── preview.gif           # README / social preview animation
 │       ├── social-preview.png    # 1280×640 social card
@@ -187,7 +191,11 @@ The service account binding is created by the `google_project_iam_member.datapro
 ├── .pre-commit-config.yaml       # Terraform, linting, and secret hooks
 ├── .tflint.hcl                   # Shared TFLint configuration
 ├── .gitignore
+├── AGENTS.md                     # AI coding agent instructions
+├── CLAUDE.md                     # Claude Code entry point (loads AGENTS.md)
+├── COMMIT_AND_PUSH.md            # Commit & push playbook
 ├── SECURITY.md                   # Vulnerability reporting and secret policy
+├── SEO_GEO_AGENT_UPGRADE.md      # SEO & GEO upgrade reference
 ├── LICENSE                       # MIT License
 └── README.md
 ```
