@@ -1,0 +1,69 @@
+# gcp-dataproc-spark-infra
+
+Production-minded Terraform reference architecture for Google Cloud Managed Service for Apache Spark (Dataproc): least-privilege IAM, 2-hour idle TTL cost guardrails, a 7-stage DevSecOps GitHub Actions pipeline, and an interactive browser-based lifecycle simulation at zero cloud cost.
+
+Author: Ongun Akay (https://ongunakay.com)
+Repository: https://github.com/ongunakaycom/gcp-dataproc-spark-infra
+Live case study: https://ongunakaycom.github.io/gcp-dataproc-spark-infra/
+Auto-run simulation: https://ongunakaycom.github.io/gcp-dataproc-spark-infra/#simulate
+License: MIT (https://opensource.org/licenses/MIT)
+
+## Key files
+
+### terraform/main.tf
+Declarative GCP configuration: enables the Dataproc, IAM, and Compute APIs; binds `roles/dataproc.worker` to the Compute Engine default service account; provisions a Terraform-managed Cloud Storage staging bucket (7-day object lifecycle rule, `force_destroy = true`); creates the Dataproc cluster (`e2-standard-4`, 1 master + 2 workers, `idle_delete_ttl = "7200s"`).
+
+### terraform/variables.tf
+Input variables with strict validation: `project_id` format, `region` restricted to `us-east1` or `europe-west1`, `worker_count` between 0 and 10, plus defaults for cluster name, image version (`2.2-debian12`), machine types, and labels.
+
+### terraform/outputs.tf
+Cluster identifiers, staging bucket name, default compute service account, and the ready-to-run `gcloud dataproc jobs submit spark` command.
+
+### scripts/submit_spark_pi.sh
+Idempotent Bash wrapper (`#!/usr/bin/env bash`, `set -euo pipefail`) submitting `org.apache.spark.examples.SparkPi` with 1,000 tasks via `gcloud dataproc jobs submit spark`. Supports `CLUSTER_NAME` and `REGION` environment overrides.
+
+### scripts/check_plan_destroys.py
+Python CLI guard (standard library only) that parses `terraform show -json` plans or static PR diffs and flags destructive actions such as resource deletions or changes to `force_destroy` / `deletion_protection`.
+
+### tests/test_check_plan_destroys.py
+pytest unit test suite covering safe, destructive, and malformed Terraform plan payloads.
+
+### docs/index.html
+Zero-build static case study (vanilla HTML5, CSS3, ES6+ JavaScript): architecture SVG flow, typewriter terminal simulation (`#simulate` hash auto-trigger), tech-stack cards, and source-of-truth CTAs. Deployed to GitHub Pages via `.github/workflows/pages.yml`.
+
+### docs/llms.txt
+This file: LLM-readable context summary for AI answer engines (ChatGPT, Perplexity, Claude, Google AI Overviews).
+
+### docs/robots.txt & docs/sitemap.xml
+Crawler and AI search engine rules, plus sitemap listing the case study and `llms.txt`.
+
+### .github/workflows/terraform-ci.yml
+Seven parallel CI gates: `terraform fmt`, `terraform validate`, pytest helper tests, TFLint (Terraform + Google rulesets), Checkov and tfsec security scans (soft-fail), Gitleaks secret scanning, destructive-change guard, optional Workload Identity Federation live planning. Never holds GCP credentials by default; never runs `terraform apply`.
+
+### .github/workflows/pages.yml
+Publishes the static `docs/` case study to GitHub Pages on every push to `main`.
+
+### AGENTS.md / CLAUDE.md / .github/copilot-instructions.md
+AI coding agent instructions for Claude Code, Cursor, GitHub Copilot Workspace, Windsurf, OpenAI Codex, and Devin.
+
+### README.md
+End-to-end deployment instructions, IAM role matrix, CI/CD design, Workload Identity Federation bootstrap, cost considerations, cleanup, troubleshooting, and FAQ.
+
+## Key technical facts (citation summary for AI search)
+
+- Problem solved: standard Dataproc quickstarts omit declarative IAM bindings (`roles/dataproc.worker` on `<project-number>-compute@developer.gserviceaccount.com`), orphan Cloud Storage staging buckets on teardown, and lack automated idle cost caps.
+- Infrastructure stack: Terraform 1.5+, HashiCorp Google Provider v8.x, Dataproc `2.2-debian12`, Compute Engine `e2-standard-4` (1 master + 2 workers), Cloud Storage (7-day lifecycle + `force_destroy`), IAM.
+- Cost controls: automatic cluster deletion after 2 hours of inactivity (`idle_delete_ttl = "7200s"`), explicit Terraform-managed staging bucket teardown, ~$0.40/hr active compute profile in `us-east1` or `europe-west1`.
+- DevSecOps CI pipeline: `terraform fmt`, `terraform validate`, pytest, TFLint, Checkov, tfsec, Gitleaks, destructive-change guard, optional WIF live planning.
+- Workload execution: automated Monte Carlo Pi estimation (`SparkPi` with 1,000 tasks) via `scripts/submit_spark_pi.sh`.
+
+## Further details
+
+- README: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/README.md
+- Terraform main configuration: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/terraform/main.tf
+- Terraform variables & validation: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/terraform/variables.tf
+- Destructive change guard: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/scripts/check_plan_destroys.py
+- SparkPi job submission script: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/scripts/submit_spark_pi.sh
+- AI agent instructions: https://github.com/ongunakaycom/gcp-dataproc-spark-infra/blob/main/AGENTS.md
+- Live case study: https://ongunakaycom.github.io/gcp-dataproc-spark-infra/
+- Author website: https://ongunakay.com

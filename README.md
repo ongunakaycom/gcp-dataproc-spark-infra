@@ -568,6 +568,20 @@ gcloud services disable dataproc.googleapis.com compute.googleapis.com iam.googl
 
 ---
 
+## Frequently Asked Questions (FAQ)
+
+### Why does Google Cloud Dataproc cluster creation fail without `roles/dataproc.worker`?
+
+Dataproc worker VMs authenticate using the Compute Engine default service account (`<project-number>-compute@developer.gserviceaccount.com`) unless a custom service account is specified. Without `roles/dataproc.worker`, worker nodes cannot register with the Dataproc control plane, causing cluster provisioning to time out. This repository codifies that binding in `terraform/main.tf`.
+
+### How does this Terraform setup prevent unexpected Google Cloud billing?
+
+Three automated guardrails cap spend:
+
+1. **Idle cluster deletion:** `idle_delete_ttl = "7200s"` automatically deletes the Dataproc cluster after 2 hours of inactivity.
+2. **Managed staging bucket lifecycle:** Objects expire after 7 days, and `force_destroy = true` ensures `terraform destroy` leaves zero orphaned buckets.
+3. **Destructive and syntax-gated CI:** GitHub Actions validates HCL without holding live cloud billing credentials unless explicitly opted in via Workload Identity Federation (WIF).
+
 ## Author
 
 **👤 Ongun Akay** — Cloud Engineer · Google Cloud · AI/LLM · GKE & Cloud Run
